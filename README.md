@@ -1,68 +1,78 @@
-# flowlocal — a free, offline Wispr Flow alternative
+# flowlocal
 
-**Hold a key, talk, let go — your words are typed wherever your cursor is.**
-Runs 100% on your own computer with [faster-whisper](https://github.com/SYSTRAN/faster-whisper). No account, no subscription, no telemetry, no API key.
+Push-to-talk dictation that runs entirely on your computer. Hold a key, speak, let go, and the text is pasted where your cursor is. It's a free alternative to Wispr Flow: no account, no subscription, no telemetry, and nothing is uploaded. Speech is transcribed locally with [faster-whisper](https://github.com/SYSTRAN/faster-whisper).
 
-> Not affiliated with Wispr Flow. This is an independent open-source project.
+Works on Windows, macOS and Linux (X11). Not affiliated with Wispr Flow.
 
-![Demo: hold a key, talk, release — text is pasted at your cursor](docs/demo.gif)
+![Hold the key, talk, release: the text is pasted at the cursor](docs/demo.gif)
 
-## ⬇️ Download
+## Download
 
-| I have no idea what Python is (Windows) | I already have Python (Windows / Mac / Linux) |
-|---|---|
-| **[⬇ Download flowlocal for Windows](https://github.com/tfeul/free-wispr-flow-alternative/releases/latest/download/flowlocal-windows-no-python.zip)** (~110 MB). Unzip, open the folder, double-click **`flowlocal.exe`**. Nothing to install. | **[⬇ Download the source ZIP](https://github.com/tfeul/free-wispr-flow-alternative/archive/refs/heads/main.zip)**, unzip, then follow the table below. |
+**Windows, no Python needed:** [flowlocal-windows-no-python.zip](https://github.com/tfeul/free-wispr-flow-alternative/releases/latest/download/flowlocal-windows-no-python.zip) (about 110 MB). Unzip it and run `flowlocal.exe`. Windows SmartScreen may warn that the app is from an unknown publisher because it isn't code-signed; choose *More info*, then *Run anyway*.
 
-Windows may show a "SmartScreen / unknown publisher" warning for the `.exe`, because it isn't code-signed: click **More info → Run anyway**.
+**Windows, macOS or Linux, if you have Python 3.10+:** [download the source](https://github.com/tfeul/free-wispr-flow-alternative/archive/refs/heads/main.zip), unzip it, and run the installer for your system:
 
-## Install with Python (2 minutes)
+| System | Before | Install |
+|---|---|---|
+| Windows 10/11 | Python 3.10+ with "Add to PATH" ticked | double-click `install.bat` |
+| macOS 12+ | Python 3.10+ | double-click `install.command` (first time: right-click, Open) |
+| Linux (X11) | `sudo apt install python3-venv python3-tk xclip` | `bash install.sh` |
 
-After unzipping the source ZIP:
+The installers create a private virtual environment in the folder, install the dependencies, and start the app. On Windows they also add Start menu and Desktop shortcuts, and install GPU support if an NVIDIA card is detected.
 
-| | Windows 10/11 | macOS 12+ | Linux (X11) |
-|---|---|---|---|
-| 1 | Install [Python 3.10+](https://www.python.org/downloads/) (tick **Add to PATH**) | Install [Python 3.10+](https://www.python.org/downloads/) | `sudo apt install python3-venv python3-tk xclip` |
-| 2 | Double-click **`install.bat`** | Double-click **`install.command`** (first time: right-click → Open) | `bash install.sh` |
-| 3 | Hold **Right Ctrl**, talk, release | Hold **Right Option**, talk, release | Hold **Right Ctrl**, talk, release |
+The first launch downloads the speech model once (about 500 MB for the default `small.en`). After that it works offline.
 
-The first launch downloads the speech model once (~500 MB). After that it works fully offline.
+> The macOS and Linux versions were written without access to those systems and are untested. Windows is the tested platform. If something breaks, please [open an issue](https://github.com/tfeul/free-wispr-flow-alternative/issues) with the contents of `flowlocal.log`.
 
-> **macOS and Linux status:** these ports were written without access to a Mac or Linux machine, so they are untested. They should work; please [open an issue](../../issues) if they don't. Linux needs an X11 session (Wayland blocks global hotkeys).
+## Using it
+
+| Action | Windows / Linux | macOS |
+|---|---|---|
+| Record while held | hold Right Ctrl | hold Right Option |
+| Hands-free mode | double-tap, tap again to stop | same |
+| Cancel | Esc | Esc |
+
+Recordings stop automatically after 5 minutes. The tray icon (Windows, Linux) or the menu bar item (macOS) has Enabled, Launch at login, Open settings file, Reload settings and Quit.
 
 ### macOS permissions
-Allow the app you launched from (e.g. Terminal) under **System Settings → Privacy & Security** for **Microphone**, **Input Monitoring** and **Accessibility**, then restart flowlocal.
 
-## Use
-- **Hold** the hotkey: record; **release**: transcribe + paste.
-- **Double-tap**: hands-free; tap once more to stop (auto-stops after 5 min).
-- **Esc**: cancel recording or a running transcription.
-- Tray (Windows) / menu bar 🎙 (Mac): Enabled, Launch at login, Open settings file, Reload settings, Quit.
+Under System Settings, Privacy & Security, allow the app you started flowlocal from (for example Terminal) for **Microphone**, **Input Monitoring** and **Accessibility**, then restart flowlocal.
 
 ## Settings
-Edited via the tray/menu-bar item **Open settings file**:
+
+Use *Open settings file* from the tray or menu bar, or edit it directly:
+
 - Windows: `%APPDATA%\flowlocal\config.toml`
 - macOS: `~/Library/Application Support/flowlocal/config.toml`
+- Linux: `~/.config/flowlocal/config.toml`
 
-Hotkey, microphone, model size (`base.en` fastest → `medium.en` most accurate), language, paste vs. type, clipboard restore, GPU/CPU.
+You can change the hotkey, the microphone, the model (`base.en` is fastest, `medium.en` is most accurate), the language, how text is inserted (paste, type, or clipboard only) and whether the clipboard is restored afterwards. Choose *Reload settings* after editing.
 
-## Free by default
-- Transcription is local; an NVIDIA GPU is used automatically on Windows if present, otherwise CPU.
-- Cleanup (removes "um/uh", capitalizes, adds a final period) is built in and offline. For smarter cleanup add a free [Groq](https://console.groq.com) key — copy `.env.example` to `.env`.
-- The only network calls are the one-time model download and any API keys you add yourself.
+## Privacy
+
+Transcription and the built-in cleanup (removing "um" and "uh", capitalizing, adding a final period) happen on your machine. The only network traffic is the one-time model download and any API keys you add yourself. Copy `.env.example` to `.env` if you want to use a free [Groq](https://console.groq.com) key for smarter cleanup or cloud transcription.
 
 ## Troubleshooting
-- **Nothing happens / no text:** check your OS microphone permission; see `flowlocal.log` in the settings folder.
-- **Doesn't work in an admin window (Windows):** keyboard hooks can't see elevated apps. Run flowlocal as admin if you need that.
-- **Terminal pastes with Ctrl+Shift+V:** set `insert = "type"`.
-- **Antivirus warning:** global keyboard hooks look like keyloggers to some scanners. The code is ~600 lines — read it.
-- **Slow on an older Mac/PC:** set `local_model = "base.en"`.
-- Clipboard restore only preserves plain text.
+
+- **Nothing is pasted:** check the OS microphone permission and read `flowlocal.log` in the settings folder.
+- **Doesn't work in an admin window (Windows):** keyboard hooks can't see elevated apps. Run flowlocal as administrator for those.
+- **A terminal pastes with Ctrl+Shift+V:** set `insert = "type"`.
+- **Antivirus warning:** a global keyboard hook looks like a keylogger to some scanners. The source is about 1,100 lines, so you can read it.
+- **Too slow on an older machine:** set `local_model = "base.en"`.
+- **Linux:** needs an X11 session. Wayland blocks global hotkeys. On GNOME, install the AppIndicator extension to see the tray icon.
+- The clipboard is only restored when it held plain text.
 
 ## Development
+
 ```
-python -m venv .venv && .venv/bin/pip install -r requirements.txt -r requirements-dev.txt   # Windows: .venv\Scripts\...
+python -m venv .venv
+.venv/bin/pip install -r requirements.txt -r requirements-dev.txt   # Windows: .venv\Scripts\pip
 python -m pytest
-python run.py        # run with logs
+python run.py
 ```
 
-MIT licensed.
+`docs/make_demo.py` regenerates the demo animation. It's an illustration, not a screen recording.
+
+## License
+
+MIT
