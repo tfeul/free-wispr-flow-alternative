@@ -124,9 +124,13 @@ def _local(audio, cfg, cancelled):
     lang = None if cfg["language"] == "auto" else cfg["language"]
     with _model_lock:
         model = _get_model(cfg["local_model"])
-        segments, _ = model.transcribe(audio, language=lang, beam_size=1,
-                                       vad_filter=True,
-                                       vad_parameters={"threshold": 0.25})
+        segments, _ = model.transcribe(
+            audio, language=lang, beam_size=int(cfg["beam_size"]),
+            condition_on_previous_text=False,
+            hotwords=(cfg["vocabulary"].strip() or None),
+            vad_filter=True,
+            vad_parameters={"threshold": 0.25, "min_silence_duration_ms": 600,
+                            "speech_pad_ms": 400})
         parts = []
         for s in segments:  # lazy generator: stopping here aborts inference
             if cancelled():

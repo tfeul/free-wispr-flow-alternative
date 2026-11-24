@@ -122,6 +122,9 @@ class Controller:
 
     def _finish(self):
         self._end_timer()
+        tail = float(config.get().get("tail_ms", 0)) / 1000
+        if tail > 0:
+            time.sleep(min(tail, 1.0))  # keep recording briefly so the last word isn't clipped
         audio = self.rec.stop()
         self.state = "idle"
         self.jobs += 1

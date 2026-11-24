@@ -116,3 +116,14 @@ def test_disabled_ignores_hotkey():
     c.set_enabled(False)
     c.on_press()
     assert c.state == "idle"
+
+
+def test_replacements():
+    out = cleanup.apply_replacements("we use post gress and Post Gress.", {"post gress": "Postgres"})
+    assert out == "we use Postgres and Postgres."
+
+
+def test_default_toml_parses_and_has_new_keys():
+    import tomllib
+    cfg = tomllib.loads(config.DEFAULT_TOML.replace("__HOTKEY__", "right ctrl").replace("__PASTE__", "Ctrl+V"))
+    assert cfg["beam_size"] == 5 and cfg["replacements"] == {}

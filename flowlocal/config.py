@@ -55,6 +55,12 @@ stt = "local"
 local_model = "small.en"   # base.en (fastest) | small.en | small | medium.en | medium
 language = "en"            # "auto" to detect (use a non-.en model)
 device = "auto"            # "auto" (NVIDIA GPU if usable, else cpu) | "cuda" | "cpu"
+# Higher = more accurate but slower (1 = fastest). 5 is a good balance on a GPU.
+beam_size = 5
+# Names / jargon the model should expect, space separated (keep it short, ~20 words).
+vocabulary = ""
+# Extra recording after you release the key, so the last word isn't clipped.
+tail_ms = 250
 
 # Cleanup of the raw transcript (filler words, punctuation, casing).
 # llm: auto = first key found among GROQ_API_KEY, OPENAI_API_KEY,
@@ -69,6 +75,11 @@ llm_model = ""             # empty = provider default
 insert = "paste"
 # true: put your previous (text) clipboard back after pasting.
 restore_clipboard = true
+
+# Always fix these words after transcription (case-insensitive, whole words).
+# Example:  [replacements]
+#           "post gress" = "Postgres"
+[replacements]
 """
 
 DEFAULTS = {
@@ -77,6 +88,7 @@ DEFAULTS = {
     "local_model": "small.en", "device": "auto", "language": "en", "cleanup": True,
     "llm": "auto", "llm_model": "", "insert": "paste",
     "restore_clipboard": True,
+    "beam_size": 5, "vocabulary": "", "tail_ms": 250, "replacements": {},
 }
 
 _current = dict(DEFAULTS)

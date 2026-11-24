@@ -48,6 +48,12 @@ Use *Open settings file* from the tray or menu bar, or edit it directly:
 
 You can change the hotkey, the microphone, the model (`base.en` is fastest, `medium.en` is most accurate), the language, how text is inserted (paste, type, or clipboard only) and whether the clipboard is restored afterwards. Choose *Reload settings* after editing.
 
+### Improving accuracy
+
+- `beam_size` (default 5) trades speed for accuracy. `local_model` matters most: `small.en` is the default, `medium.en` and `large-v3-turbo` are noticeably more accurate and need a GPU to stay fast.
+- `vocabulary` biases the model toward names and jargon you use. `[replacements]` always rewrites words that are consistently misheard.
+- To measure your own accuracy, run `python tools/accuracy_test.py record`, read the sample sentences aloud, then `python tools/accuracy_test.py run` to compare models and settings on your voice.
+
 ## Privacy
 
 Transcription and the built-in cleanup (removing "um" and "uh", capitalizing, adding a final period) happen on your machine. The only network traffic is the one-time model download and any API keys you add yourself. Copy `.env.example` to `.env` if you want to use a free [Groq](https://console.groq.com) key for smarter cleanup or cloud transcription.

@@ -32,7 +32,17 @@ def _pick(cfg):
     return None
 
 
+def apply_replacements(text: str, table: dict) -> str:
+    for src, dst in (table or {}).items():
+        text = re.sub(r"\b" + re.escape(str(src)) + r"\b",lambda m, d=str(dst): d, text, flags=re.I)
+    return text
+
+
 def clean(text: str, cfg: dict, cancelled=lambda: False) -> str:
+    return apply_replacements(_clean(text, cfg, cancelled), cfg.get("replacements"))
+
+
+def _clean(text: str, cfg: dict, cancelled=lambda: False) -> str:
     if not cfg["cleanup"] or cfg["llm"] == "none":
         return text
     p = _pick(cfg)
