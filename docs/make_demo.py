@@ -16,21 +16,22 @@ def frame(t):
     for i in range(3): d.ellipse((78 + i * 18, 43, 90 + i * 18, 55), fill="#444a5a")
     d.text((140, 41), "Notes — works in any app", font=small, fill="#8a90a2")
     # timeline (seconds)
-    hold0, hold1, clean1, type1 = 1.2, 4.2, 5.8, 5.8 + len(FULL) * 0.035
-    typed = 0 if t < clean1 else min(len(FULL), int((t - clean1) / 0.035))
+    hold0, hold1, trans1, clean1 = 1.5, 6.0, 8.0, 9.5   # key down / release / transcribed / pasted
+    typed = len(FULL) if t >= clean1 else 0   # paste is instant, not typed
     shown = FULL[:typed]
     line1 = shown[:len(TEXT[0])]; line2 = shown[len(TEXT[0]) + 1:]
     d.text((92, 100), line1, font=big, fill="#e8eaf0")
     d.text((92, 140), line2, font=big, fill="#e8eaf0")
     cur_line = 0 if typed <= len(TEXT[0]) else 1
     cx = 92 + d.textlength(line1 if cur_line == 0 else line2, font=big)
-    if int(t * 2) % 2 == 0: d.rectangle((cx + 2, 100 + 40 * cur_line, cx + 4, 130 + 40 * cur_line), fill="#4da3ff")
+    if typed and int(t * 2) % 2 == 0: d.rectangle((cx + 2, 100 + 40 * cur_line, cx + 4, 130 + 40 * cur_line), fill="#4da3ff")
     # caption + key
     down = hold0 <= t < hold1
     if t < hold0: cap = "Hold Right Ctrl, talk, release."
     elif t < hold1: cap = "Talk normally…  “um, hey team, the demo is moved to Thursday…”"
-    elif t < clean1: cap = "Transcribed on your PC with faster-whisper — nothing is uploaded."
-    else: cap = "Pasted at your cursor. Fillers removed, punctuation fixed."
+    elif t < trans1: cap = "Released. Transcribing on your PC with faster-whisper — nothing is uploaded."
+    elif t < clean1: cap = "Removing “um”s, fixing punctuation and capitals…"
+    else: cap = "Pasted instantly at your cursor (Ctrl+V). Done!"
     d.text((60, 400), cap, font=mid, fill="#aab0c0")
     ky = 372 + (3 if down else 0)
     d.rounded_rectangle((716, 366, 840, 404), 8, fill="#11131a")
@@ -39,15 +40,15 @@ def frame(t):
     # pill
     label = None
     if hold0 <= t < hold1: label, col = "Listening — release to send", "#ff4d4f"
-    elif hold1 <= t < hold1 + 0.9: label, col = "Transcribing…", "#4da3ff"
-    elif hold1 + 0.9 <= t < clean1: label, col = "Cleaning up…", "#4da3ff"
+    elif hold1 <= t < trans1: label, col = "Transcribing…", "#4da3ff"
+    elif trans1 <= t < clean1: label, col = "Cleaning up…", "#4da3ff"
     if label:
         d.rounded_rectangle((290, 430, 610, 470), 20, fill="#1c1c1e", outline="#2d3140")
         if col != "#ff4d4f" or int(t * 2) % 2 == 0: d.ellipse((306, 444, 318, 456), fill=col)
         d.text((328, 450), label, font=small, fill="white", anchor="lm")
     return im
 
-total = 5.8 + len(FULL) * 0.035 + 2.5
+total = 9.5 + 4.5
 frames = [frame(i / FPS) for i in range(int(total * FPS))]
 frames[0].save("docs/demo.gif", save_all=True, append_images=frames[1:], duration=int(1000 / FPS), loop=0, optimize=True)
 print(len(frames), "frames")

@@ -5,9 +5,19 @@ Runs 100% on your own computer with [faster-whisper](https://github.com/SYSTRAN/
 
 > Not affiliated with Wispr Flow. This is an independent open-source project.
 
-## ⬇️ Download & install (2 minutes)
+![Demo: hold a key, talk, release — text is pasted at your cursor](docs/demo.gif)
 
-**[Download the ZIP](https://github.com/tfeul/free-wispr-flow-alternative/archive/refs/heads/main.zip)**, unzip it, then:
+## ⬇️ Download
+
+| I have no idea what Python is (Windows) | I already have Python (Windows / Mac / Linux) |
+|---|---|
+| **[⬇ Download flowlocal for Windows](https://github.com/tfeul/free-wispr-flow-alternative/releases/latest/download/flowlocal-windows-no-python.zip)** (~110 MB). Unzip, open the folder, double-click **`flowlocal.exe`**. Nothing to install. | **[⬇ Download the source ZIP](https://github.com/tfeul/free-wispr-flow-alternative/archive/refs/heads/main.zip)**, unzip, then follow the table below. |
+
+Windows may show a "SmartScreen / unknown publisher" warning for the `.exe`, because it isn't code-signed: click **More info → Run anyway**.
+
+## Install with Python (2 minutes)
+
+After unzipping the source ZIP:
 
 | | Windows 10/11 | macOS 12+ | Linux (X11) |
 |---|---|---|---|
