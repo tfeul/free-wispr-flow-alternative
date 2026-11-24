@@ -1,0 +1,4 @@
+# Optional: NVIDIA GPU acceleration on Windows (~1 GB). install.bat adds this
+# automatically when it detects an NVIDIA GPU.
+nvidia-cublas-cu12; sys_platform == "win32"
+nvidia-cudnn-cu12==9.*; sys_platform == "win32"

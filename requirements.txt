@@ -1,0 +1,16 @@
+faster-whisper>=1.0
+sounddevice>=0.4.6
+numpy
+pyperclip>=1.8
+requests
+python-dotenv
+tomli; python_version < "3.11"
+
+# Windows
+keyboard>=0.13.5; sys_platform == "win32"
+pystray>=0.19; sys_platform == "win32"
+Pillow; sys_platform == "win32"
+
+# macOS
+pynput>=1.7; sys_platform == "darwin"
+rumps>=0.4; sys_platform == "darwin"
