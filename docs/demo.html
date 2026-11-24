@@ -1,0 +1,37 @@
+<!doctype html><meta charset="utf-8"><title>flowlocal demo</title>
+<style>
+*{box-sizing:border-box}body{margin:0;width:900px;height:520px;background:#0f1117;font-family:Segoe UI,system-ui,sans-serif;overflow:hidden;position:relative}
+.win{position:absolute;left:60px;top:40px;width:780px;height:380px;background:#1b1e27;border-radius:12px;box-shadow:0 20px 50px #0008;border:1px solid #2d3140}
+.bar{height:36px;border-bottom:1px solid #2d3140;display:flex;align-items:center;gap:7px;padding:0 14px}
+.bar i{width:11px;height:11px;border-radius:50%;background:#444}.bar span{margin-left:12px;color:#8a90a2;font-size:13px}
+.doc{padding:26px 34px;color:#e8eaf0;font-size:22px;line-height:1.5;min-height:200px}
+.doc small{display:block;color:#7a8095;font-size:13px;margin-bottom:12px}
+.cur{display:inline-block;width:2px;height:24px;background:#4da3ff;vertical-align:-4px;animation:b 1s steps(1) infinite}
+@keyframes b{50%{opacity:0}}
+.pill{position:absolute;left:290px;top:440px;width:320px;height:40px;border-radius:20px;background:#1c1c1e;color:#fff;font-size:14px;display:flex;align-items:center;padding-left:16px;gap:10px;opacity:0;transition:opacity .2s;box-shadow:0 6px 20px #0009}
+.dot{width:12px;height:12px;border-radius:50%;background:#ff4d4f}
+.pill.on{opacity:1}.pill.busy .dot{background:#4da3ff;animation:none}.pill.rec .dot{animation:b .8s steps(1) infinite}
+.key{position:absolute;right:40px;top:440px;padding:10px 18px;border-radius:8px;background:#2a2e3b;color:#aab;font-size:15px;border-bottom:4px solid #11131a;transition:all .1s}
+.key.down{background:#4da3ff;color:#fff;transform:translateY(3px);border-bottom-width:1px}
+.cap{position:absolute;left:0;right:0;top:455px;text-align:left;padding-left:60px;color:#8a90a2;font-size:14px}
+h1{position:absolute;top:6px;left:60px;margin:0;font-size:0}
+.tag{position:absolute;left:60px;top:432px;color:#8a90a2;font-size:13px}
+</style>
+<div class="win"><div class="bar"><i></i><i></i><i></i><span>Notes — any app</span></div>
+<div class="doc"><small>Cursor is in any text box. Nothing leaves your computer.</small><span id="t"></span><span class="cur"></span></div></div>
+<div class="pill" id="p"><span class="dot"></span><span id="pt"></span></div>
+<div class="tag" id="tag">Hold Right Ctrl, talk, release.</div>
+<div class="key" id="k">Right Ctrl</div>
+<script>
+const $=id=>document.getElementById(id);const FULL="Hey team, the demo is moved to Thursday at 3 PM. Please send me your slides by Wednesday.";
+function show(t,c){$('p').className='pill on '+c;$('pt').textContent=t}
+async function run(){
+ $('t').textContent='';$('p').className='pill';$('tag').textContent='Hold Right Ctrl, talk, release.';
+ await w(1200);$('k').classList.add('down');show('Listening — release to send','rec');$('tag').textContent='🎤 "um, hey team, the demo is moved to Thursday at 3 PM…"';
+ await w(2800);$('k').classList.remove('down');show('Transcribing…','busy');$('tag').textContent='Transcribed locally with faster-whisper';
+ await w(1100);show('Cleaning up…','busy');await w(600);$('p').className='pill';
+ $('tag').textContent='Pasted at your cursor — filler words removed, punctuation fixed.';
+ for(let i=1;i<=FULL.length;i++){$('t').textContent=FULL.slice(0,i);await w(18)}
+ await w(3000);run()}
+const w=ms=>new Promise(r=>setTimeout(r,ms));run();
+</script>

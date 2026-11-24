@@ -5,3 +5,5 @@ __pycache__/
 .env
 *.log
 Mac-setup-prompt-for-Mom.*
+start.command
+start.sh

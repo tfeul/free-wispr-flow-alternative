@@ -20,9 +20,10 @@ else:
 
     def _name(key) -> str:
         n = getattr(key, "name", None) or getattr(key, "char", None) or ""
+        alt = "option" if sys.platform == "darwin" else "alt"
         return {
-            "alt_r": "right option", "alt": "left option", "alt_l": "left option",
-            "alt_gr": "right option",
+            "alt_r": f"right {alt}", "alt": f"left {alt}", "alt_l": f"left {alt}",
+            "alt_gr": f"right {alt}",
             "cmd_r": "right cmd", "cmd": "left cmd", "cmd_l": "left cmd",
             "ctrl_r": "right ctrl", "ctrl": "left ctrl", "ctrl_l": "left ctrl",
             "shift_r": "right shift", "shift": "left shift", "shift_l": "left shift",

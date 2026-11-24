@@ -8,5 +8,5 @@ def main():
     elif sys.platform == "darwin":
         from .app_mac import main as run
     else:
-        raise SystemExit("flowlocal supports Windows and macOS only.")
+        from .app_linux import main as run
     run()

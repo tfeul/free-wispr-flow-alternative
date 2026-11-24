@@ -1,6 +1,7 @@
 """Tiny floating status pill (tkinter, own thread, never takes focus)."""
 import ctypes
 import queue
+import sys
 import threading
 import tkinter as tk
 
@@ -24,7 +25,8 @@ class Pill:
         root = tk.Tk()
         root.overrideredirect(True)
         root.attributes("-topmost", True)
-        root.attributes("-transparentcolor", KEY)
+        if sys.platform == "win32":
+            root.attributes("-transparentcolor", KEY)
         root.configure(bg=KEY)
         c = tk.Canvas(root, width=W, height=H, bg=KEY, highlightthickness=0)
         c.pack()
@@ -41,6 +43,8 @@ class Pill:
         st = {"visible": False, "styled": False, "blink": False, "on": True}
 
         def style():  # no-activate + tool window: never steals focus
+            if sys.platform != "win32":
+                return
             u = ctypes.windll.user32
             hwnd = u.GetParent(root.winfo_id()) or root.winfo_id()
             ex = u.GetWindowLongW(hwnd, -20)

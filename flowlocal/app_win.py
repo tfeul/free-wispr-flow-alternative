@@ -29,9 +29,13 @@ def autostart_on() -> bool:
 def set_autostart(on: bool):
     with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY, 0, winreg.KEY_SET_VALUE) as k:
         if on:
-            exe = Path(sys.executable).with_name("pythonw.exe")
-            exe = exe if exe.exists() else Path(sys.executable)
-            winreg.SetValueEx(k, RUN_NAME, 0, winreg.REG_SZ, f'"{exe}" "{LAUNCHER}"')
+            if getattr(sys, "frozen", False):  # packaged flowlocal.exe
+                cmd = f'"{sys.executable}"'
+            else:
+                exe = Path(sys.executable).with_name("pythonw.exe")
+                exe = exe if exe.exists() else Path(sys.executable)
+                cmd = f'"{exe}" "{LAUNCHER}"'
+            winreg.SetValueEx(k, RUN_NAME, 0, winreg.REG_SZ, cmd)
         else:
             try:
                 winreg.DeleteValue(k, RUN_NAME)

@@ -9,15 +9,15 @@ Runs 100% on your own computer with [faster-whisper](https://github.com/SYSTRAN/
 
 **[Download the ZIP](https://github.com/tfeul/free-wispr-flow-alternative/archive/refs/heads/main.zip)**, unzip it, then:
 
-| | Windows 10/11 | macOS 12+ |
-|---|---|---|
-| 1 | Install [Python 3.10+](https://www.python.org/downloads/) (tick **Add to PATH**) | Install [Python 3.10+](https://www.python.org/downloads/) |
-| 2 | Double-click **`install.bat`** | Double-click **`install.command`** (first time: right-click → Open) |
-| 3 | Hold **Right Ctrl**, talk, release | Hold **Right Option**, talk, release |
+| | Windows 10/11 | macOS 12+ | Linux (X11) |
+|---|---|---|---|
+| 1 | Install [Python 3.10+](https://www.python.org/downloads/) (tick **Add to PATH**) | Install [Python 3.10+](https://www.python.org/downloads/) | `sudo apt install python3-venv python3-tk xclip` |
+| 2 | Double-click **`install.bat`** | Double-click **`install.command`** (first time: right-click → Open) | `bash install.sh` |
+| 3 | Hold **Right Ctrl**, talk, release | Hold **Right Option**, talk, release | Hold **Right Ctrl**, talk, release |
 
 The first launch downloads the speech model once (~500 MB). After that it works fully offline.
 
-> **macOS status:** the Mac version is new and was written without access to a Mac, so it is untested. It should work; please [open an issue](../../issues) if it doesn't.
+> **macOS and Linux status:** these ports were written without access to a Mac or Linux machine, so they are untested. They should work; please [open an issue](../../issues) if they don't. Linux needs an X11 session (Wayland blocks global hotkeys).
 
 ### macOS permissions
 Allow the app you launched from (e.g. Terminal) under **System Settings → Privacy & Security** for **Microphone**, **Input Monitoring** and **Accessibility**, then restart flowlocal.
