@@ -25,6 +25,9 @@ Read these as a guide only: it was one speaker, 11 sentences and about 175 words
 
 **Windows, no Python needed:** [flowlocal-windows-no-python.zip](https://github.com/tfeul/free-wispr-flow-alternative/releases/latest/download/flowlocal-windows-no-python.zip) (about 110 MB). Unzip it and run `flowlocal.exe`. Windows SmartScreen may warn that the app is from an unknown publisher because it isn't code-signed; choose *More info*, then *Run anyway*.
 
+> [!WARNING]
+> Very little testing has been done on the Mac and Linux versions. If something breaks, please [open an issue](https://github.com/tfeul/free-wispr-flow-alternative/issues) and attach `flowlocal.log`.
+
 **Windows, macOS or Linux, if you have Python 3.10+:** [download the source](https://github.com/tfeul/free-wispr-flow-alternative/archive/refs/heads/main.zip), unzip it, and run the installer for your system:
 
 | System | Before | Install |
@@ -36,8 +39,6 @@ Read these as a guide only: it was one speaker, 11 sentences and about 175 words
 The installers create a private virtual environment in the folder, install the dependencies, and start the app. On Windows they also add Start menu and Desktop shortcuts, and install GPU support if an NVIDIA card is detected.
 
 The first launch downloads the speech model once (about 500 MB for the default `small.en`). After that it works offline.
-
-> The macOS and Linux versions were written without access to those systems and are untested. Windows is the tested platform. If something breaks, please [open an issue](https://github.com/tfeul/free-wispr-flow-alternative/issues) with the contents of `flowlocal.log`.
 
 ## Using it
 

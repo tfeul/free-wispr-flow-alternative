@@ -2,6 +2,8 @@
 # Linux installer (X11 desktops). Run: bash install.sh
 cd "$(dirname "$0")" || exit 1
 echo "flowlocal installer (free offline dictation)"
+echo "WARNING: very little testing has been done on the Linux version."
+echo "Problems? https://github.com/tfeul/free-wispr-flow-alternative/issues"
 if [ "${XDG_SESSION_TYPE:-}" = "wayland" ]; then
   echo "NOTE: Wayland blocks global hotkeys. Log in with an 'X11/Xorg' session for flowlocal to work."
 fi

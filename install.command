@@ -4,6 +4,9 @@ cd "$(dirname "$0")" || exit 1
 echo
 echo " flowlocal installer (free offline dictation)"
 echo " ============================================"
+echo
+echo " WARNING: very little testing has been done on the Mac version."
+echo " Problems? https://github.com/tfeul/free-wispr-flow-alternative/issues"
 PY=$(command -v python3)
 if [ -z "$PY" ] || ! "$PY" -c 'import sys; sys.exit(sys.version_info < (3,10))'; then
   echo
