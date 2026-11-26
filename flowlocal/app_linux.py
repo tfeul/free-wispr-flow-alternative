@@ -89,6 +89,7 @@ def main():
     def _preload():
         try:
             stt.preload()  # downloads the model once on first run
+            notify(f"Ready. Hold {config.get()['hotkey'].title()} and talk.")
         except Exception as e:
             notify(f"Model load failed: {e}")
 

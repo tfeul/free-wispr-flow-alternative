@@ -1,11 +1,14 @@
 """Measure dictation accuracy and compare model settings on YOUR voice.
 
   python tools/accuracy_test.py record     read the sentences aloud (saved to tools/recordings/)
-  python tools/accuracy_test.py run        transcribe the recordings with several settings, print word error rate
-  python tools/accuracy_test.py run --configs small.en:1 medium.en:5
+  python tools/accuracy_test.py run        transcribe the recordings with several settings
+  python tools/accuracy_test.py run --configs small.en:5 medium.en:5
 
-A config is  model:beam_size[:hot]  - add ":hot" to also pass the hard words as hotwords.
-The same recordings are reused for every config, so the comparison is fair.
+A config is  model:beam_size[:hot]. ":hot" passes the test's own hard words as vocabulary, which
+shows what the vocabulary setting can do, not baseline accuracy.
+  --stress          also test quiet, loud, noisy and fast versions of your recordings
+  --style whisper   record or test a separate set (whisper, mumble, fast ...)
+  --device cpu      measure speed on a PC without an NVIDIA GPU
 """
 import argparse
 import re
@@ -26,7 +29,7 @@ SENTENCES = [
     "Please schedule the quarterly review with Priya Raghunathan for Thursday, October twenty three, at 2:45 p.m.",
     "The patient was prescribed amoxicillin, five hundred milligrams, three times a day for ten days.",
     "We deployed the Kubernetes cluster on AWS and the PostgreSQL database keeps timing out under load.",
-    "Their policy says you're allowed to bring your own laptop, but it's there responsibility to keep it secure.",
+    "Their policy says you're allowed to bring your own laptop, but it's their responsibility to keep it secure.",
     "I'd like to order a cappuccino, two croissants, and a gluten free quiche Lorraine.",
     "The CEO announced that revenue grew twelve point four percent, reaching three point eight million dollars.",
     "Can you send the API documentation to Siobhan and cc Jean-Luc before nine a.m. tomorrow?",
@@ -39,30 +42,62 @@ SENTENCES = [
 HOTWORDS = ("Priya Raghunathan Siobhan Jean-Luc amoxicillin Kubernetes PostgreSQL AWS API JSON "
             "TP-Link Archer cappuccino quiche Lorraine Luxembourg")
 
-ONES = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split()
-TENS = "_ _ twenty thirty forty fifty sixty seventy eighty ninety".split()
+# Other correct ways to write a sentence (formatting only, not mistakes).
+ALTERNATES = {12: ["The Wi-Fi password is K7x9 and the router is a TP-Link Archer."]}
+
+ONES = ("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen "
+        "fifteen sixteen seventeen eighteen nineteen").split()
+TENS = "twenty thirty forty fifty sixty seventy eighty ninety".split()
+CONTRACTIONS = {"i'd": "i would", "i'm": "i am", "it's": "it is", "you're": "you are",
+                "they're": "they are", "that's": "that is", "don't": "do not", "i'll": "i will"}
+UNITS = {"g": "grams", "mg": "milligrams"}
+VARIANTS = ["normal", "quiet", "very-quiet", "loud", "noisy", "fast"]
 
 
-def _num_words(n: int) -> str:
-    if n < 20:
-        return ONES[n]
-    if n < 100:
-        return TENS[n // 10] + ("" if n % 10 == 0 else " " + ONES[n % 10])
-    if n < 1000:
-        return ONES[n // 100] + " hundred" + ("" if n % 100 == 0 else " " + _num_words(n % 100))
-    return str(n)
+def _words_to_digits(tokens):
+    out, i = [], 0
+    while i < len(tokens):
+        w = tokens[i]
+        if w in TENS:
+            n = 20 + 10 * TENS.index(w)
+            if i + 1 < len(tokens) and tokens[i + 1] in ONES[1:10]:
+                n += ONES.index(tokens[i + 1])
+                i += 1
+            out.append(str(n))
+        elif w in ONES:
+            out.append(str(ONES.index(w)))
+        elif w == "hundred" and out and out[-1].isdigit():
+            out[-1] = str(int(out[-1]) * 100)
+        else:
+            out.append(w)
+        i += 1
+    return out
 
 
 def normalize(text: str) -> list[str]:
-    t = text.lower().replace("a.m.", "am").replace("p.m.", "pm")
-    t = re.sub(r"(\d+):(\d\d)", lambda m: f"{_num_words(int(m[1]))} {_num_words(int(m[2]))}", t)
-    t = re.sub(r"\d+", lambda m: _num_words(int(m[0])), t)
-    t = t.replace("%", " percent").replace("$", " dollars ")
-    t = re.sub(r"[^a-z' ]+", " ", t.replace("-", " "))
-    return t.split()
+    """Canonical word list, applied to both sides, so only real mishearings count."""
+    t = text.lower().replace("’", "'").replace("a.m.", "am").replace("p.m.", "pm")
+    t = re.sub(r"\b(\d{1,2})[.:](\d\d)(?=\s*[ap]m)", r"\1\2", t)      # 2.45pm -> 245 pm
+    t = re.sub(r"\$(\d+(?:\.\d+)?)(\s+(?:thousand|million|billion))?", r"\1\2 dollars", t)
+    t = re.sub(r"(\d)\.(\d)", r"\1 point \2", t)                      # 12.4
+    t = re.sub(r"([a-z])\.([a-z])", r"\1 dot \2", t)                  # json.dumps
+    t = t.replace("%", " percent").replace("wi-fi", "wifi").replace("wi fi", "wifi")
+    t = re.sub(r"(?<=\d)(?=[a-z])|(?<=[a-z])(?=\d)", " ", t)          # 500g, k7x9
+    t = re.sub(r"[^a-z0-9' ]+", " ", t)
+    words = " ".join(CONTRACTIONS.get(w, w) for w in t.split()).split()
+    out = []
+    for w in _words_to_digits(words):
+        if out and w in UNITS and out[-1].isdigit():
+            w = UNITS[w]
+        if out and w.isdigit() and out[-1].isdigit():
+            out[-1] += w                                              # "6 30" == "630"
+        else:
+            out.append(w)
+    return out
 
 
 def wer(ref: list[str], hyp: list[str]):
+    """Word-level edit distance."""
     d = list(range(len(hyp) + 1))
     for i, r in enumerate(ref, 1):
         prev, d[0] = d[0], i
@@ -75,7 +110,9 @@ def wer(ref: list[str], hyp: list[str]):
 def save_wav(path, audio):
     pcm = (np.clip(audio, -1, 1) * 32767).astype(np.int16)
     with wave.open(str(path), "wb") as w:
-        w.setnchannels(1); w.setsampwidth(2); w.setframerate(RATE)
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(RATE)
         w.writeframes(pcm.tobytes())
 
 
@@ -84,84 +121,111 @@ def load_wav(path):
         return np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32768
 
 
-def record():
-    import sounddevice as sd
+def variant(audio, name):
+    """Simulate harder listening conditions from the same recording."""
+    if name == "normal":
+        return audio
+    if name in ("quiet", "very-quiet"):
+        a = audio * (0.03 if name == "quiet" else 0.008)
+    elif name == "loud":          # overdriven mic, clipping
+        a = audio * 10
+    elif name == "noisy":         # white noise 10 dB below the speech
+        rms = float(np.sqrt(np.mean(audio ** 2)))
+        a = audio + np.random.default_rng(0).normal(0, rms * 10 ** (-10 / 20), len(audio))
+    else:                         # fast: 25% quicker (also raises pitch a little)
+        a = np.interp(np.arange(0, len(audio), 1.25), np.arange(len(audio)), audio)
+    return (np.round(np.clip(a, -1, 1) * 32767) / 32767).astype(np.float32)  # 16-bit like a mic
+
+
+def record(folder):
     from flowlocal import config, recorder
     config.load()
-    REC.mkdir(exist_ok=True)
-    print("Read each sentence out loud the way you normally dictate (natural pace).\n"
-          "Press Enter, speak, press Enter again. Type r + Enter at the first prompt to redo, s to skip.\n")
+    folder.mkdir(parents=True, exist_ok=True)
+    print("Read each sentence out loud. Press Enter, speak, press Enter again.\n"
+          "At the first prompt type s + Enter to skip.\n")
     for i, s in enumerate(SENTENCES, 1):
-        path = REC / f"{i:02d}.wav"
+        path = folder / f"{i:02d}.wav"
         while True:
             print(f"[{i}/{len(SENTENCES)}] {s}")
-            a = input("   Enter to start (s = skip) > ").strip().lower()
-            if a == "s":
+            if input("   Enter to start (s = skip) > ").strip().lower() == "s":
                 break
             rec = recorder.Recorder()
             rec.start()
             input("   recording... Enter to stop > ")
             audio = rec.stop()
-            print(f"   {len(audio) / RATE:.1f}s, peak {float(np.abs(audio).max()):.2f}")
+            peak = float(np.abs(audio).max()) if len(audio) else 0.0
+            print(f"   {len(audio) / RATE:.1f}s, peak {peak:.2f}")
             if input("   keep? (Enter = yes, r = redo) > ").strip().lower() != "r":
                 save_wav(path, audio)
                 break
         print()
-    print("Saved. Now run:  python tools/accuracy_test.py run")
+    print("Saved.")
 
 
-def run(configs):
+def run(folder, configs, variants, device, verbose):
     from faster_whisper import WhisperModel
-    from flowlocal import stt
-    files = sorted(REC.glob("*.wav"))
+    from flowlocal import config, stt
+    files = sorted(folder.glob("*.wav"))
     if not files:
         sys.exit("No recordings. Run:  python tools/accuracy_test.py record")
     clips = [(int(f.stem), load_wav(f)) for f in files]
-    use_gpu = stt._cuda_usable()
+    use_gpu = device == "cuda" or (device == "auto" and stt._cuda_usable())
     if use_gpu:
         stt._add_cuda_dlls()
+    dev, ctype = ("cuda", "float16") if use_gpu else ("cpu", "int8")
+    print(f"{len(clips)} clips on {dev}")
     summary = []
-    for cfg in configs:
-        parts = cfg.split(":")
-        name, beam, hot = parts[0], int(parts[1]) if len(parts) > 1 else 1, "hot" in parts[2:]
-        print(f"\n=== {cfg}   (first use of a model downloads it) ===")
+    for spec in configs:
+        parts = spec.split(":")
+        name, beam = parts[0], int(parts[1]) if len(parts) > 1 else 5
+        cfg = dict(config.DEFAULTS, beam_size=beam,
+                   vocabulary=HOTWORDS if "hot" in parts[2:] else "")
         try:
-            try:
-                model = WhisperModel(name, device="cuda" if use_gpu else "cpu",
-                                     compute_type="float16" if use_gpu else "int8")
-                list(model.transcribe(np.zeros(16000, np.float32))[0])
-            except Exception:
-                model = WhisperModel(name, device="cpu", compute_type="int8")
+            model = WhisperModel(name, device=dev, compute_type=ctype)
+            list(model.transcribe(np.zeros(16000, np.float32))[0])  # warm up
         except Exception as e:
-            print(f"   cannot load: {e}")
+            print(f"{spec}: cannot load: {e}")
             continue
-        errs = words = 0
-        secs = 0.0
-        for idx, audio in clips:
-            ref = normalize(SENTENCES[idx - 1])
-            t0 = time.monotonic()
-            segs, _ = model.transcribe(
-                stt.normalize(audio), language="en", beam_size=beam, vad_filter=True,
-                vad_parameters={"threshold": 0.25}, hotwords=HOTWORDS if hot else None)
-            text = "".join(s.text for s in segs).strip()
-            secs += time.monotonic() - t0
-            hyp = normalize(text)
-            e = wer(ref, hyp)
-            errs += e; words += len(ref)
-            flag = "ok " if e == 0 else f"{e:>2} "
-            print(f"  {idx:02d} {flag} {text}")
-        w = 100 * errs / max(words, 1)
-        summary.append((cfg, w, secs / len(clips)))
-        print(f"  -> word error rate {w:.1f}%  (accuracy {100 - w:.1f}%), {secs / len(clips):.2f}s per clip")
-    print("\n=== summary ===")
-    for cfg, w, s in sorted(summary, key=lambda x: x[1]):
-        print(f"  {cfg:<28} accuracy {100 - w:5.1f}%   {s:.2f}s/clip")
+        scores, secs, n = {}, 0.0, 0
+        for v in variants:
+            errs = words = 0
+            for idx, audio in clips:
+                sound = variant(audio, v)
+                t0 = time.monotonic()
+                segs, _ = model.transcribe(stt.normalize(sound), **stt.decode_args(cfg))
+                text = "".join(s.text for s in segs).strip()
+                secs += time.monotonic() - t0
+                n += 1
+                hyp = normalize(text)
+                refs = [normalize(r) for r in [SENTENCES[idx - 1]] + ALTERNATES.get(idx, [])]
+                e, ref = min(((wer(r, hyp), r) for r in refs), key=lambda x: x[0])
+                errs += e
+                words += len(ref)
+                if verbose and v == "normal" and e:
+                    print(f"  {spec} {idx:02d} ({e}) {text}")
+            scores[v] = 100 - 100 * errs / max(words, 1)
+            print(f"  {spec:<22} {v:<11} {scores[v]:5.1f}%  ({errs} wrong of {words})", flush=True)
+        summary.append((spec, scores, secs / n))
+    print("\n=== summary: word accuracy ===")
+    print(f"{'setting':<22}" + "".join(f"{v:>11}" for v in variants) + f"{'average':>9}{'sec/clip':>10}")
+    for spec, sc, s in summary:
+        print(f"{spec:<22}" + "".join(f"{sc[v]:>10.1f}%" for v in variants)
+              + f"{sum(sc.values()) / len(sc):>8.1f}%{s:>10.2f}")
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("mode", choices=["record", "run"])
     ap.add_argument("--configs", nargs="+",
-                    default=["small.en:1", "small.en:5", "small.en:5:hot", "medium.en:5", "large-v3-turbo:5"])
+                    default=["small.en:1", "small.en:5", "medium.en:5", "large-v3-turbo:5"])
+    ap.add_argument("--style", default="", help="record/test a separate set, e.g. whisper, mumble, fast")
+    ap.add_argument("--stress", action="store_true", help="test all simulated conditions")
+    ap.add_argument("--device", default="auto", choices=["auto", "cuda", "cpu"])
+    ap.add_argument("--verbose", action="store_true", help="show sentences with mistakes")
     a = ap.parse_args()
-    record() if a.mode == "record" else run(a.configs)
+    folder = REC / a.style if a.style else REC
+    if a.mode == "record":
+        record(folder)
+    else:
+        run(folder, a.configs, VARIANTS if a.stress else ["normal"], a.device,
+            a.verbose or not a.stress)

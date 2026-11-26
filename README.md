@@ -6,6 +6,21 @@ Works on Windows, macOS and Linux (X11). Not affiliated with Wispr Flow.
 
 ![Hold the key, talk, release: the text is pasted at the cursor](docs/demo.gif)
 
+## Speed and accuracy
+
+Text appears almost as soon as you let go of the key. Measured with the default `small.en` model on clips 7 to 16 seconds long:
+
+| Hardware | Transcription time per clip | Word accuracy |
+|---|---|---|
+| NVIDIA RTX 4070 Laptop GPU | about 0.2 s | 96% |
+| CPU only (16-thread laptop) | about 1.2 s | 95% |
+
+The app also records for another 0.25 s after you release the key so the last word isn't cut off.
+
+The test was deliberately hard (names, drug names, numbers, acronyms, tongue twisters). With the unusual words added to the `vocabulary` setting, accuracy rose to about 98%. Simulated versions of the same recordings, much quieter, clipping loud, or 25% faster, scored about the same as the originals; added background noise dropped it to about 93%.
+
+Read these as a guide only: it was one speaker, 11 sentences and about 175 words, and whispering and mumbling were not tested. Larger models (`medium.en`, `large-v3-turbo`) were not reliably better on this set and were slower. Check your own voice with `tools/accuracy_test.py`.
+
 ## Download
 
 **Windows, no Python needed:** [flowlocal-windows-no-python.zip](https://github.com/tfeul/free-wispr-flow-alternative/releases/latest/download/flowlocal-windows-no-python.zip) (about 110 MB). Unzip it and run `flowlocal.exe`. Windows SmartScreen may warn that the app is from an unknown publisher because it isn't code-signed; choose *More info*, then *Run anyway*.
@@ -46,11 +61,11 @@ Use *Open settings file* from the tray or menu bar, or edit it directly:
 - macOS: `~/Library/Application Support/flowlocal/config.toml`
 - Linux: `~/.config/flowlocal/config.toml`
 
-You can change the hotkey, the microphone, the model (`base.en` is fastest, `medium.en` is most accurate), the language, how text is inserted (paste, type, or clipboard only) and whether the clipboard is restored afterwards. Choose *Reload settings* after editing.
+You can change the hotkey, the microphone, the model (`base.en` is fastest; see below), the language, how text is inserted (paste, type, or clipboard only) and whether the clipboard is restored afterwards. Choose *Reload settings* after editing.
 
 ### Improving accuracy
 
-- `beam_size` (default 5) trades speed for accuracy. `local_model` matters most: `small.en` is the default, `medium.en` and `large-v3-turbo` are noticeably more accurate and need a GPU to stay fast.
+- `local_model` can be `base.en` (faster), `small.en` (default), `medium.en` or `large-v3-turbo`. Try them on your own voice; bigger is not automatically better for short dictation.
 - `vocabulary` biases the model toward names and jargon you use. `[replacements]` always rewrites words that are consistently misheard.
 - To measure your own accuracy, run `python tools/accuracy_test.py record`, read the sample sentences aloud, then `python tools/accuracy_test.py run` to compare models and settings on your voice.
 
@@ -63,7 +78,7 @@ Transcription and the built-in cleanup (removing "um" and "uh", capitalizing, ad
 - **Nothing is pasted:** check the OS microphone permission and read `flowlocal.log` in the settings folder.
 - **Doesn't work in an admin window (Windows):** keyboard hooks can't see elevated apps. Run flowlocal as administrator for those.
 - **A terminal pastes with Ctrl+Shift+V:** set `insert = "type"`.
-- **Antivirus warning:** a global keyboard hook looks like a keylogger to some scanners. The source is about 1,100 lines, so you can read it.
+- **Antivirus warning:** a global keyboard hook looks like a keylogger to some scanners. The source is about 1,200 lines, so you can read it.
 - **Too slow on an older machine:** set `local_model = "base.en"`.
 - **Linux:** needs an X11 session. Wayland blocks global hotkeys. On GNOME, install the AppIndicator extension to see the tray icon.
 - The clipboard is only restored when it held plain text.

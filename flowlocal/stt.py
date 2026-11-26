@@ -120,17 +120,21 @@ def transcribe(audio: np.ndarray, cfg: dict, cancelled) -> str:
     return _local(audio, cfg, cancelled)
 
 
+def decode_args(cfg) -> dict:
+    """Decoding settings, shared with tools/accuracy_test.py so it measures what ships."""
+    return dict(
+        language=None if cfg["language"] == "auto" else cfg["language"],
+        beam_size=int(cfg["beam_size"]),
+        condition_on_previous_text=False,
+        hotwords=(cfg["vocabulary"].strip() or None),
+        vad_filter=True,
+        vad_parameters={"threshold": 0.25, "min_silence_duration_ms": 600, "speech_pad_ms": 400})
+
+
 def _local(audio, cfg, cancelled):
-    lang = None if cfg["language"] == "auto" else cfg["language"]
     with _model_lock:
         model = _get_model(cfg["local_model"])
-        segments, _ = model.transcribe(
-            audio, language=lang, beam_size=int(cfg["beam_size"]),
-            condition_on_previous_text=False,
-            hotwords=(cfg["vocabulary"].strip() or None),
-            vad_filter=True,
-            vad_parameters={"threshold": 0.25, "min_silence_duration_ms": 600,
-                            "speech_pad_ms": 400})
+        segments, _ = model.transcribe(audio, **decode_args(cfg))
         parts = []
         for s in segments:  # lazy generator: stopping here aborts inference
             if cancelled():
