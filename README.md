@@ -1,14 +1,14 @@
 # flowlocal
 
-Push-to-talk dictation that runs entirely on your computer. Hold a key, speak, let go, and the text is pasted where your cursor is. It's a free alternative to Wispr Flow: no account, no subscription, no telemetry, and nothing is uploaded. Speech is transcribed locally with [faster-whisper](https://github.com/SYSTRAN/faster-whisper).
+Push-to-talk dictation that runs entirely on your computer. Hold a key, speak, let go, and the text is copied to your clipboard, ready to paste with Ctrl+V (Cmd+V on macOS). It's a free alternative to Wispr Flow: no account, no subscription, no telemetry, and nothing is uploaded. Speech is transcribed locally with [faster-whisper](https://github.com/SYSTRAN/faster-whisper).
 
 Works on Windows, macOS and Linux (X11). Not affiliated with Wispr Flow.
 
-![Hold the key, talk, release: the text is pasted at the cursor](docs/demo.gif)
+![Hold the key, talk, release: the text is copied to the clipboard, then pasted with Ctrl+V](docs/demo.gif)
 
 ## Speed and accuracy
 
-Text appears almost as soon as you let go of the key. Measured with the default `small.en` model on clips 7 to 16 seconds long:
+Text is ready almost as soon as you let go of the key. Measured with the default `small.en` model on clips 7 to 16 seconds long:
 
 | Hardware | Transcription time per clip | Word accuracy |
 |---|---|---|
@@ -62,7 +62,7 @@ Use *Open settings file* from the tray or menu bar, or edit it directly:
 - macOS: `~/Library/Application Support/flowlocal/config.toml`
 - Linux: `~/.config/flowlocal/config.toml`
 
-You can change the hotkey, the microphone, the model (`base.en` is fastest; see below), the language, how text is inserted (paste, type, or clipboard only) and whether the clipboard is restored afterwards. Choose *Reload settings* after editing.
+You can change the hotkey, the microphone, the model (`base.en` is fastest; see below), the language, how text is delivered (`clipboard`, the default; `paste` to paste it automatically; or `type`) and, for the last two, whether the clipboard is restored afterwards. Choose *Reload settings* after editing.
 
 ### Improving accuracy
 
@@ -76,9 +76,10 @@ Transcription and the built-in cleanup (removing "um" and "uh", capitalizing, ad
 
 ## Troubleshooting
 
-- **Nothing is pasted:** check the OS microphone permission and read `flowlocal.log` in the settings folder.
+- **Nothing is copied:** check the OS microphone permission and read `flowlocal.log` in the settings folder.
 - **Doesn't work in an admin window (Windows):** keyboard hooks can't see elevated apps. Run flowlocal as administrator for those.
-- **A terminal pastes with Ctrl+Shift+V:** set `insert = "type"`.
+- **A terminal pastes with Ctrl+Shift+V:** use that to paste. With `insert = "paste"`, switch to `"type"` instead.
+- **Updating from an older version:** your settings file keeps its old value. Set `insert = "clipboard"` to get copy-only.
 - **Antivirus warning:** a global keyboard hook looks like a keylogger to some scanners. The source is about 1,200 lines, so you can read it.
 - **Too slow on an older machine:** set `local_model = "base.en"`.
 - **Linux:** needs an X11 session. Wayland blocks global hotkeys. On GNOME, install the AppIndicator extension to see the tray icon.

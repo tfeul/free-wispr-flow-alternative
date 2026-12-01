@@ -38,7 +38,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "$w=New-Object -ComObject
 
 echo.
 echo  Done! Starting flowlocal...
-echo  - Hold RIGHT CTRL, talk, release: text is pasted at your cursor.
+echo  - Hold RIGHT CTRL, talk, release: text is copied. Ctrl+V pastes it.
 echo  - First start downloads the speech model once (~500 MB). Wait for the tray icon.
 echo  - Right-click the tray icon (near the clock) for settings and "Launch at login".
 echo.

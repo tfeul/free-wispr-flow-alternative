@@ -30,7 +30,7 @@ echo
 echo " macOS will ask for 3 permissions - allow them all, then restart flowlocal:"
 echo "   System Settings > Privacy & Security > Microphone, Input Monitoring, Accessibility"
 echo "   (enable the app you launched it from, e.g. Terminal)"
-echo " Hold RIGHT OPTION, talk, release: text is pasted at your cursor."
+echo " Hold RIGHT OPTION, talk, release: text is copied. Cmd+V pastes it."
 echo " First start downloads the speech model once (~500 MB)."
 ./start.command
 read -rp "Press Enter to close" _

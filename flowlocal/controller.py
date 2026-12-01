@@ -168,11 +168,11 @@ class Controller:
                 t0 = time.monotonic()
                 insert.insert(text, cfg)
                 config.log(f"insert {time.monotonic() - t0:.1f}s")
-                if cfg["insert"] == "clipboard":
-                    self._note("Copied to clipboard — " + config.PASTE_KEYS + " to paste", 2.5)
             finally:
                 self.inserting = False
                 self.hot_down = False
+            if cfg["insert"] == "clipboard":  # outside the block above so the hotkey stays live
+                self._note("Copied to clipboard — " + config.PASTE_KEYS + " to paste", 2.5)
         except stt.Cancelled:
             pass
         except Exception as e:

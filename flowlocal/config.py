@@ -70,10 +70,10 @@ cleanup = true
 llm = "auto"               # auto | groq | openai | anthropic | none
 llm_model = ""             # empty = provider default
 
-# "paste" (copy + auto __PASTE__), "clipboard" (just copy; you press __PASTE__)
+# "clipboard" (default: just copy; you press __PASTE__), "paste" (copy + auto __PASTE__)
 # or "type" (simulated keystrokes). Terminals that paste with Ctrl+Shift+V: use "type".
-insert = "paste"
-# true: put your previous (text) clipboard back after pasting.
+insert = "clipboard"
+# "paste"/"type" only. true: put your previous (text) clipboard back afterwards.
 restore_clipboard = true
 
 # Always fix these words after transcription (case-insensitive, whole words).
@@ -86,7 +86,7 @@ DEFAULTS = {
     "hotkey": DEFAULT_HOTKEY, "mic": "", "tap_threshold": 0.25, "double_tap_window": 0.45,
     "max_record_seconds": 300, "min_seconds": 0.4, "stt": "local",
     "local_model": "small.en", "device": "auto", "language": "en", "cleanup": True,
-    "llm": "auto", "llm_model": "", "insert": "paste",
+    "llm": "auto", "llm_model": "", "insert": "clipboard",
     "restore_clipboard": True,
     "beam_size": 5, "vocabulary": "", "tail_ms": 250, "replacements": {},
 }
